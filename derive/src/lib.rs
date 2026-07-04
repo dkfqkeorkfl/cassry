@@ -31,26 +31,19 @@ pub fn derive_err_code(input: TokenStream) -> TokenStream {
 
         let status = parse_status_attr(variant).unwrap_or(500u16);
         let value = parse_value_attr(variant).unwrap_or(status as u64);
-        let error_msg = parse_error_attr(variant)
-            .unwrap_or_else(|| variant_str.clone());
+        let error_msg = parse_error_attr(variant).unwrap_or_else(|| variant_str.clone());
 
         let (field_pattern, field_count) = match &variant.fields {
-            syn::Fields::Unit => {
-                (
-                    quote! { #enum_name::#variant_name },
-                    0usize,
-                )
-            }
+            syn::Fields::Unit => (quote! { #enum_name::#variant_name }, 0usize),
             syn::Fields::Unnamed(fields) => {
                 let field_count = fields.unnamed.len();
                 if field_count == 1 {
-                    (
-                        quote! { #enum_name::#variant_name(ref field0) },
-                        1usize,
-                    )
+                    (quote! { #enum_name::#variant_name(ref field0) }, 1usize)
                 } else {
                     let field_names: Vec<_> = (0..field_count)
-                        .map(|i| syn::Ident::new(&format!("field{}", i), proc_macro2::Span::call_site()))
+                        .map(|i| {
+                            syn::Ident::new(&format!("field{}", i), proc_macro2::Span::call_site())
+                        })
                         .collect();
                     (
                         quote! { #enum_name::#variant_name(#(ref #field_names),*) },
@@ -59,12 +52,9 @@ pub fn derive_err_code(input: TokenStream) -> TokenStream {
                 }
             }
             syn::Fields::Named(_) => {
-                return syn::Error::new_spanned(
-                    variant,
-                    "Named fields are not supported",
-                )
-                .to_compile_error()
-                .into();
+                return syn::Error::new_spanned(variant, "Named fields are not supported")
+                    .to_compile_error()
+                    .into();
             }
         };
 
@@ -118,7 +108,7 @@ pub fn derive_err_code(input: TokenStream) -> TokenStream {
             let field_names: Vec<_> = (0..field_count)
                 .map(|i| syn::Ident::new(&format!("field{}", i), proc_macro2::Span::call_site()))
                 .collect();
-            
+
             let placeholder_replacements: Vec<_> = (0..field_count)
                 .map(|i| {
                     let placeholder = format!("{{{}}}", i);
@@ -226,4 +216,3 @@ fn parse_error_attr(variant: &Variant) -> Option<String> {
     }
     None
 }
-

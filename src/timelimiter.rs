@@ -1,20 +1,21 @@
-use std::{
-    collections::HashMap,
-    sync::Arc,
-    hash::Hash,
-    cmp::Eq,
-};
+use std::{cmp::Eq, collections::HashMap, hash::Hash, sync::Arc};
 
 use chrono::Utc;
 
-pub struct Limiter<T> where T: Eq + Hash {
+pub struct Limiter<T>
+where
+    T: Eq + Hash,
+{
     /// Duration in milliseconds after which items are considered expired.
     threshold: i64,
     list: Vec<(i64, Arc<T>)>,
     map: HashMap<Arc<T>, i64>,
 }
 
-impl<T> Limiter<T> where T: Eq + Hash {
+impl<T> Limiter<T>
+where
+    T: Eq + Hash,
+{
     pub fn new(time: f64) -> Self {
         let threshold = (time * 1000.0) as i64;
         Limiter {

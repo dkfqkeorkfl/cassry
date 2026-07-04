@@ -1,4 +1,7 @@
-use std::{ops::{Add, Div, Mul, Sub}, sync::Arc};
+use std::{
+    ops::{Add, Div, Mul, Sub},
+    sync::Arc,
+};
 
 use serde::{Deserialize, Serialize};
 use tokio::sync::RwLock;
