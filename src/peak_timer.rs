@@ -68,10 +68,12 @@ impl PeakTimer {
 
     /// peak가 발생한 시점부터 현재까지의 경과 시간을 반환합니다.
     pub fn peak_age(&self) -> Option<Duration> {
-        if let Some(peak_stime) = self.peak_stime {
-            Some(Utc::now() - peak_stime)
-        } else {
-            None
-        }
+        self.peak_stime.map(|peak_stime| Utc::now() - peak_stime)
+    }
+}
+
+impl Default for PeakTimer {
+    fn default() -> Self {
+        Self::new()
     }
 }

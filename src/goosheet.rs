@@ -148,7 +148,7 @@ pub async fn fetch_sheet_to_dictionary(
                 return Err(anyhow::anyhow!("row is not correct"));
             }
 
-            let key = row.get(0).unwrap().expose_secret().to_string();
+            let key = row.first().unwrap().expose_secret().to_string();
             let value = row.remove(1);
             Ok((key, value))
         })
@@ -163,8 +163,7 @@ pub async fn fetch_sheet_as_each_map(
     let sheet_value = fetch_sheet(access_token, sheet, range).await?;
     let headers = sheet_value
         .values
-        .iter()
-        .next()
+        .first()
         .ok_or(anyhow::anyhow!("headers not found"))?
         .iter()
         .map(|h| h.expose_secret().to_string())

@@ -15,7 +15,7 @@ type DataRwArc<K, V> = RwArc<Data<K, V>>;
 impl<K, V> Data<K, V> {
     pub fn new(key: K, value: Arc<V>) -> DataRwArc<K, V> {
         Arc::new(RwLock::new(Data {
-            key: key,
+            key,
             used: 0,
             data: value,
         }))
@@ -40,7 +40,7 @@ where
 {
     pub fn new(limit: usize) -> Self {
         Inner {
-            limit: limit,
+            limit,
             entries: HashMap::<K, DataRwArc<K, V>>::default(),
             ordered: LinkedList::<DataRwArc<K, V>>::default(),
         }

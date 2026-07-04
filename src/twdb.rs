@@ -115,7 +115,7 @@ impl TimeWindowDB {
     }
 
     pub async fn get_current_dt(&self) -> DateTime<Local> {
-        self.ctx.read().await.folder_time.clone()
+        self.ctx.read().await.folder_time
     }
 
     pub async fn new(config: TimeWindowDBConfig) -> anyhow::Result<Self> {
@@ -283,7 +283,7 @@ pub async fn test() -> anyhow::Result<()> {
         src.push(Utc::now().second().into());
         let item = src.last().unwrap();
         db.put_json(&item.id, item).await?;
-        if item.id % 2 == 0 {
+        if item.id.is_multiple_of(2) {
             db.delete_json(&item.id).await?;
         }
 
@@ -326,7 +326,7 @@ pub async fn test() -> anyhow::Result<()> {
         src.push(Utc::now().second().into());
         let item = src.last().unwrap();
         db.put_postcard(&item.id, item).await?;
-        if item.id % 2 == 0 {
+        if item.id.is_multiple_of(2) {
             db.delete_postcard(&item.id).await?;
         }
 

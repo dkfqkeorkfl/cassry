@@ -165,14 +165,12 @@ pub fn derive_err_code(input: TokenStream) -> TokenStream {
 fn parse_status_attr(variant: &Variant) -> Option<u16> {
     for attr in &variant.attrs {
         if attr.path().is_ident("status") {
-            if let Ok(expr) = attr.parse_args::<Expr>() {
-                if let Expr::Lit(syn::ExprLit {
-                    lit: syn::Lit::Int(lit_int),
-                    ..
-                }) = expr
-                {
-                    return lit_int.base10_parse().ok();
-                }
+            if let Ok(Expr::Lit(syn::ExprLit {
+                lit: syn::Lit::Int(lit_int),
+                ..
+            })) = attr.parse_args::<Expr>()
+            {
+                return lit_int.base10_parse().ok();
             }
         }
     }
@@ -182,14 +180,12 @@ fn parse_status_attr(variant: &Variant) -> Option<u16> {
 fn parse_value_attr(variant: &Variant) -> Option<u64> {
     for attr in &variant.attrs {
         if attr.path().is_ident("value") {
-            if let Ok(expr) = attr.parse_args::<Expr>() {
-                if let Expr::Lit(syn::ExprLit {
-                    lit: syn::Lit::Int(lit_int),
-                    ..
-                }) = expr
-                {
-                    return lit_int.base10_parse().ok();
-                }
+            if let Ok(Expr::Lit(syn::ExprLit {
+                lit: syn::Lit::Int(lit_int),
+                ..
+            })) = attr.parse_args::<Expr>()
+            {
+                return lit_int.base10_parse().ok();
             }
         }
     }
@@ -202,15 +198,13 @@ fn parse_error_attr(variant: &Variant) -> Option<String> {
     // 먼저 찾은 것을 사용합니다 (일반적으로 thiserror가 먼저 적용되므로 thiserror의 것이 먼저 찾아질 수 있습니다)
     for attr in &variant.attrs {
         if attr.path().is_ident("error") {
-            if let Ok(expr) = attr.parse_args::<Expr>() {
-                if let Expr::Lit(syn::ExprLit {
-                    lit: syn::Lit::Str(lit_str),
-                    ..
-                }) = expr
-                {
-                    // thiserror의 포맷 문자열을 반환 (예: "JWT verification failed: {0}")
-                    return Some(lit_str.value());
-                }
+            if let Ok(Expr::Lit(syn::ExprLit {
+                lit: syn::Lit::Str(lit_str),
+                ..
+            })) = attr.parse_args::<Expr>()
+            {
+                // thiserror의 포맷 문자열을 반환 (예: "JWT verification failed: {0}")
+                return Some(lit_str.value());
             }
         }
     }

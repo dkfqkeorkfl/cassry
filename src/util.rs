@@ -107,10 +107,10 @@ pub fn verify_password(origin: &str, hashed: &str) -> anyhow::Result<()> {
     let parsed_hash = argon2::password_hash::PasswordHash::new(hashed)
         .map_err(|e| crate::anyhowln!("{}", e.to_string()))?;
     let argon = argon2::Argon2::default();
-    let ret = argon
+    argon
         .verify_password(origin.as_bytes(), &parsed_hash)
         .map_err(|e| crate::anyhowln!("{}", e.to_string()))?;
-    Ok(ret)
+    Ok(())
 }
 
 pub fn hash_password(data: &str) -> anyhow::Result<String> {
@@ -129,7 +129,7 @@ pub fn hash_password(data: &str) -> anyhow::Result<String> {
 ///
 /// 1. 임의 길이의 키를 Blake3로 해시하여 32바이트 키를 생성합니다.
 /// 2. 그 키로 Blake3 keyed hash를 수행하여 지정된 길이의 해시를 생성합니다.
-/// `output_len`은 바이트 단위입니다 (1 이상, Blake3는 무제한 길이 지원).
+///    `output_len`은 바이트 단위입니다 (1 이상, Blake3는 무제한 길이 지원).
 ///
 /// 참고: Blake3는 keyed hashing을 직접 지원하므로 HMAC과 유사한 보안성을 제공합니다.
 /// 키는 내부적으로 Blake3로 해시되어 32바이트로 변환되며, XOF(Extendable Output Function)를

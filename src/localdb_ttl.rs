@@ -5,7 +5,6 @@ use serde::{Deserialize, Serialize};
 use std::collections::HashMap;
 use std::path::PathBuf;
 use std::sync::Arc;
-use std::usize;
 use tokio::task::{self, JoinHandle};
 
 use super::localdb::*;
@@ -171,7 +170,7 @@ impl WriteBatch {
     fn insert(&mut self, expire_at: DateTime<Utc>, key: Arc<Vec<u8>>) -> anyhow::Result<()> {
         let index_ser = IndexSer { expire_at, key };
         let index_ser_bytes = postcard::to_stdvec(&index_ser)?;
-        self.batch.put(&index_ser_bytes, &[]);
+        self.batch.put(&index_ser_bytes, []);
         Ok(())
     }
 
@@ -191,9 +190,9 @@ impl WriteBatch {
     }
 }
 
-impl Into<RocksWriteBatch> for WriteBatch {
-    fn into(self) -> RocksWriteBatch {
-        self.batch
+impl From<WriteBatch> for RocksWriteBatch {
+    fn from(val: WriteBatch) -> Self {
+        val.batch
     }
 }
 
@@ -616,7 +615,7 @@ impl LocalDBTTL {
     /// # Returns
     /// 인스턴스 생성 시점의 UTC 시간
     pub fn get_created_at(&self) -> &DateTime<Utc> {
-        &self.ctx.access_db.get_created_at()
+        self.ctx.access_db.get_created_at()
     }
 }
 
@@ -655,7 +654,7 @@ pub async fn test() -> anyhow::Result<()> {
             ExpiredAt::Live(Utc::now() + chrono::Duration::seconds(5)),
         )
         .await?;
-        if item.id % 2 == 0 {
+        if item.id.is_multiple_of(2) {
             db.delete_json(&item.id).await?;
         }
 
@@ -699,7 +698,7 @@ pub async fn test() -> anyhow::Result<()> {
             ExpiredAt::Live(Utc::now() + chrono::Duration::seconds(5)),
         )
         .await?;
-        if item.id % 2 == 0 {
+        if item.id.is_multiple_of(2) {
             db.delete_postcard(&item.id).await?;
         }
 

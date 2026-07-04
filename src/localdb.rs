@@ -333,7 +333,7 @@ pub mod config {
             Self(path, cfg, std::marker::PhantomData::<B>)
         }
 
-        pub fn parse_tag(path: &PathBuf, cfg_root: &PathBuf) -> anyhow::Result<Self> {
+        pub fn parse_tag(path: &Path, cfg_root: &Path) -> anyhow::Result<Self> {
             let (db_path, cfg_path) = if let Some((db_name, cfg_name)) =
                 path.file_stem().and_then(|stem| {
                     stem.to_string_lossy()
@@ -800,16 +800,16 @@ impl LocalDBInner {
         })
     }
 
-    /// 내부 store의 총 아이템 개수를 반환합니다 (근사치).
-    /// RocksDB의 `rocksdb.estimate-num-keys` 속성을 사용합니다.
-    ///
-    /// # 성능
-    /// - 매우 빠름 (O(1))
-    /// - 근사치이므로 정확한 개수와 다를 수 있습니다
-    /// - 중복/삭제가 없는 경우 일반적으로 ±5% 이내의 정확도를 가집니다
-    ///
-    /// # 용도
-    /// 배치 임계값 체크 등 근사치로 충분한 경우에 사용하세요.
+    // 내부 store의 총 아이템 개수를 반환합니다 (근사치).
+    // RocksDB의 `rocksdb.estimate-num-keys` 속성을 사용합니다.
+    //
+    // # 성능
+    // - 매우 빠름 (O(1))
+    // - 근사치이므로 정확한 개수와 다를 수 있습니다
+    // - 중복/삭제가 없는 경우 일반적으로 ±5% 이내의 정확도를 가집니다
+    //
+    // # 용도
+    // 배치 임계값 체크 등 근사치로 충분한 경우에 사용하세요.
     // fn count(&self) -> anyhow::Result<u64> {
     //     let count = self
     //         .db
@@ -820,15 +820,15 @@ impl LocalDBInner {
     //     Ok(count)
     // }
 
-    /// 컴팩트 후 근사치를 반환합니다.
-    /// `count()`보다 정확하지만 여전히 근사치입니다.
-    ///
-    /// # 성능
-    /// - 컴팩트 작업으로 인해 느릴 수 있습니다 (수 초 ~ 수십 초)
-    /// - 컴팩트 후 estimate가 더 정확해집니다 (일반적으로 ±1% 이내)
-    ///
-    /// # 용도
-    /// 더 정확한 근사치가 필요한 경우에 사용하세요.
+    // 컴팩트 후 근사치를 반환합니다.
+    // `count()`보다 정확하지만 여전히 근사치입니다.
+    //
+    // # 성능
+    // - 컴팩트 작업으로 인해 느릴 수 있습니다 (수 초 ~ 수십 초)
+    // - 컴팩트 후 estimate가 더 정확해집니다 (일반적으로 ±1% 이내)
+    //
+    // # 용도
+    // 더 정확한 근사치가 필요한 경우에 사용하세요.
     // fn count_with_compact(&self) -> anyhow::Result<u64> {
     //     // 전체 범위 컴팩트 (None은 전체 범위를 의미)
     //     // RocksDB의 compact_range는 Option<&[u8]> 타입을 받습니다
@@ -986,7 +986,7 @@ impl LocalDB {
     }
 
     pub fn raw(&self) -> &DBWithThreadMode<MultiThreaded> {
-        &self.inner.raw()
+        self.inner.raw()
     }
 
     pub async fn delete_by_str(&self, key: String) -> anyhow::Result<()> {
@@ -1002,7 +1002,7 @@ impl LocalDB {
 
         task::spawn_blocking(move || inner.get_stats())
             .await
-            .unwrap_or_else(|_| DBStats {
+            .unwrap_or(DBStats {
                 total_entries: 0,
                 last_update: 0,
                 memory_usage: 0,
@@ -1129,7 +1129,7 @@ pub async fn test() -> anyhow::Result<()> {
         src.push(src.len().into());
         let item = src.last().unwrap();
         db.put_json(&item.id, item).await?;
-        if item.id % 2 == 0 {
+        if item.id.is_multiple_of(2) {
             db.delete_json(&item.id).await?;
         }
 
@@ -1168,7 +1168,7 @@ pub async fn test() -> anyhow::Result<()> {
         src.push(src.len().into());
         let item = src.last().unwrap();
         db.put_postcard(&item.id, item).await?;
-        if item.id % 2 == 0 {
+        if item.id.is_multiple_of(2) {
             db.delete_postcard(&item.id).await?;
         }
 

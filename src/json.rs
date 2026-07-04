@@ -17,7 +17,7 @@ pub fn urlencode_for_form(obj: &impl serde::Serialize) -> Result<String> {
             })
             .collect::<HashMap<_, _>>();
         let encoded = serde_urlencoded::to_string(&map)?;
-        return Ok(encoded);
+        Ok(encoded)
     } else {
         Err(crate::anyhowln!("failed to convert from object to map"))
     }

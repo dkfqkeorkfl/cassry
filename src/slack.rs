@@ -54,8 +54,8 @@ impl Inner {
         let json = res.json::<serde_json::Value>().await?;
         let success = json["ok"].as_bool().unwrap_or(false);
         if !success {
-            eprint!("Failed to send message to Slack: {}", json.to_string());
-            self.messages.entry(lvl).or_insert(Vec::new()).push(msg);
+            eprint!("Failed to send message to Slack: {}", json);
+            self.messages.entry(lvl).or_default().push(msg);
         }
 
         Ok(())
@@ -67,7 +67,7 @@ impl Inner {
     }
 
     fn flash_msg(&mut self, lvl: &tracing::Level) -> String {
-        if let Some(v) = self.messages.remove(&lvl) {
+        if let Some(v) = self.messages.remove(lvl) {
             v.join("\n")
         } else {
             Default::default()
@@ -100,7 +100,7 @@ impl Slack {
                         let msg = inner.flash_msg(&lvl);
                         if !msg.is_empty() {
                             if let Err(e) = inner.send(lvl, msg).await {
-                                eprint!("Failed to send message to Slack: {}", e.to_string());
+                                eprint!("Failed to send message to Slack: {}", e);
                             }
                         }
                     }
@@ -119,7 +119,7 @@ impl Slack {
 
     pub async fn put(&self, lvl: tracing::Level, msg: String) {
         let mut inner = self.inner.write().await;
-        if inner.channels.get(&lvl).is_some() {
+        if inner.channels.contains_key(&lvl) {
             inner.put(lvl, msg).await;
         }
     }

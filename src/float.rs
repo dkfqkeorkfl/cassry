@@ -110,11 +110,7 @@ impl LazyDecimal {
     pub async fn number(&self) -> anyhow::Result<Decimal> {
         let result = {
             let reader = self.number.read().await;
-            if let Some(numbers) = reader.as_ref() {
-                Some(numbers.clone())
-            } else {
-                None
-            }
+            reader.as_ref().map(|numbers| *numbers)
         };
 
         if let Some(numbers) = result {
@@ -122,7 +118,7 @@ impl LazyDecimal {
         } else {
             let num = to_decimal(&self.string)?;
             let mut writer = self.number.write().await;
-            *writer = Some(num.clone());
+            *writer = Some(num);
             Ok(num)
         }
     }
