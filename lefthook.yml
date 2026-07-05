@@ -1,0 +1,22 @@
+# lefthook — cassry(leaf) 네이티브 git 훅. parent 와 동일 정책(commit=fmt, push=clippy).
+# 설치: 이 서브모듈 디렉터리에서 `lefthook install` 을 1회 실행해 .git/hooks 를 배선한다
+#       (parent 의 lefthook install 은 서브모듈 훅을 배선하지 않는다).
+# cassry-derive(./derive)는 별도 패키지라 --manifest-path 로 함께 검사한다.
+
+pre-commit:
+  parallel: true
+  commands:
+    rustfmt:
+      glob: "*.rs"
+      run: |
+        cargo fmt --all --check
+        cargo fmt --manifest-path derive/Cargo.toml --check
+      fail_text: "rustfmt check failed — run `cargo fmt --all` (+ derive), then re-stage."
+
+pre-push:
+  commands:
+    clippy:
+      run: |
+        cargo clippy --all-targets -- -D warnings
+        cargo clippy --manifest-path derive/Cargo.toml --all-targets -- -D warnings
+      fail_text: "clippy found issues — fix them (try `cargo clippy --fix`) before pushing."
