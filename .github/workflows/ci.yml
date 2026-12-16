@@ -2,7 +2,7 @@
 # cassry 는 crates.io 의존만 있어 단독 빌드 가능(워크스페이스 아님).
 # cassry-derive(./derive)는 별도 proc-macro 패키지 — cassry 가 의존하지 않으므로
 # --manifest-path 로 함께 검사한다(cassry 를 워크스페이스로 묶으면 parent 와 중첩 충돌).
-# 액션은 major 태그로 핀하고 Renovate 가 추적·bump 한다.
+# 액션은 major 태그로 핀하고 Dependabot 이 추적·bump 한다.
 name: CI
 
 on:

@@ -210,6 +210,8 @@ pub mod postcard_base64 {
 ///
 /// 사용 예시:
 /// ```rust
+/// use serde::{Deserialize, Serialize};
+///
 /// #[derive(Serialize, Deserialize)]
 /// struct Example {
 ///     #[serde(

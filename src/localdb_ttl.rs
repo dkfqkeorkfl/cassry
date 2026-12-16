@@ -288,24 +288,27 @@ struct Context {
 /// use cassry::localdb_ttl::LocalDBTTL;
 /// use cassry::localdb_ttl::ExpiredAt;
 /// use chrono::{Utc, Duration};
+/// use std::sync::Arc;
 ///
 /// # async fn example() -> anyhow::Result<()> {
 /// let db = LocalDBTTL::new(
-///     "db_path".to_string(),
-///     std::time::Duration::from_secs(60)
+///     "db_path".into(),
+///     "db_config.json".into(),
+///     std::time::Duration::from_secs(60),
+///     None
 /// ).await?;
 ///
 /// // Idle 타입: 조회 시마다 만료 시간이 연장됨
 /// db.put(
-///     b"key1".to_vec(),
-///     b"value1".to_vec(),
+///     Arc::new(b"key1".to_vec()),
+///     Arc::new(b"value1".to_vec()),
 ///     ExpiredAt::Idle(Duration::hours(1))
 /// ).await?;
 ///
 /// // Live 타입: 절대 시간에 만료
 /// db.put(
-///     b"key2".to_vec(),
-///     b"value2".to_vec(),
+///     Arc::new(b"key2".to_vec()),
+///     Arc::new(b"value2".to_vec()),
 ///     ExpiredAt::Live(Utc::now() + Duration::hours(24))
 /// ).await?;
 /// # Ok(())
@@ -324,7 +327,9 @@ impl LocalDBTTL {
     ///
     /// # Arguments
     /// * `path` - 데이터베이스 저장 경로
+    /// * `cfg` - RocksDB 설정이 담긴 JSON 파일 경로
     /// * `interval` - 만료된 항목 삭제 작업 실행 간격
+    /// * `limit_scan` - 삭제 작업 한 번에 훑는 만료 항목 수의 상한 (`None`이면 제한 없음)
     ///
     /// # 설명
     /// 지정된 경로에 2개의 RocksDB 인스턴스를 생성합니다:
