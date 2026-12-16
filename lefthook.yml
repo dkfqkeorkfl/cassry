@@ -33,6 +33,13 @@ pre-commit:
       glob: "**/*.{md,json,jsonc}"
       file_types: not symlink
       run: pnpm run lint:staged:check -- {staged_files}
+    - name: lint-rust
+      glob:
+        - "**/*.rs"
+        - "**/Cargo.toml"
+      run: |
+        cargo clippy --all-targets -- -D warnings
+        cargo clippy --manifest-path derive/Cargo.toml --all-targets -- -D warnings
     # 포매터의 수정이 인덱스에 반영된 뒤 검사한다.
     - name: secretlint
       file_types: not symlink
@@ -60,3 +67,7 @@ pre-push:
       run: pnpm run lint
     - name: secretlint
       run: pnpm run secretlint
+    - name: test
+      run: |
+        cargo test
+        cargo test --manifest-path derive/Cargo.toml
