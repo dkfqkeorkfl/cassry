@@ -31,7 +31,6 @@ pub mod json;
 pub mod localdb;
 pub mod localdb_ttl;
 pub mod peak_timer;
-pub mod secret_loader;
 pub mod slack;
 pub mod timelimiter;
 pub mod types;
