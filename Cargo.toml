@@ -31,7 +31,7 @@ reqwest = { version = "0.13", features = [
     "deflate",
 ] }
 
-rocksdb = { version = "0.24", features = ["multi-threaded-cf", "serde1", "lz4", "zstd"] }
+rocksdb = { version = "0.25", features = ["multi-threaded-cf", "serde1", "lz4", "zstd"] }
 
 anyhow = "1"
 chrono = { version = "0.4", features = ["serde"] }
